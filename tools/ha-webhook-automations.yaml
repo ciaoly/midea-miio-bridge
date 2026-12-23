@@ -1,0 +1,30 @@
+
+- id: 'midea_bridge_cmd_webhook'
+  alias: 米家桥接 → 美的指令（webhook）
+  description: ESP32 通过 webhook 下发空调指令（无需 HA 令牌，仅允许空调相关服务）
+  triggers:
+  - trigger: webhook
+    webhook_id: <WEBHOOK_ID>
+    allowed_methods:
+    - POST
+    local_only: true
+  conditions:
+  - condition: template
+    value_template: >-
+      {{ trigger.json is defined
+         and trigger.json.domain in ['climate','switch','fan','select']
+         and trigger.json.service in ['set_temperature','set_hvac_mode','set_fan_mode','turn_on','turn_off','set_preset_mode','select_option'] }}
+  actions:
+  - action: "{{ trigger.json.domain }}.{{ trigger.json.service }}"
+    data: "{{ trigger.json.data }}"
+  mode: queued
+- id: 'midea_bridge_state_tick'
+  alias: 米家桥接状态保活（每 30 秒推一次）
+  description: ESP32 重启后也能拿到最新状态（设备端不再持有 HA 令牌）
+  triggers:
+  - trigger: time_pattern
+    seconds: /30
+  conditions: []
+  actions:
+  - action: rest_command.midea_bridge_push
+  mode: single

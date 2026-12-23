@@ -1,0 +1,15 @@
+# PlatformIO build output
+.pio/
+.vscode/
+*.log
+build*.log
+up*.log
+
+# secrets / local state (never commit)
+secrets/
+ha_config_entries.json
+*secret*.h
+
+# Python
+__pycache__/
+*.pyc
